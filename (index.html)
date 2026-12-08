@@ -1,0 +1,401 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Masala Magic Indian Restaurant - Order on WhatsApp</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+    body {
+      background-color: #121212;
+      color: #f5f5f5;
+      padding: 16px;
+      max-width: 520px;
+      margin: 0 auto;
+    }
+    header {
+      text-align: center;
+      padding: 16px 0 20px;
+    }
+    header h1 {
+      font-size: 1.5rem;
+      color: #d9821e;
+      margin-bottom: 4px;
+    }
+    header p {
+      font-size: 0.9rem;
+      color: #aaa;
+    }
+    .card {
+      background-color: #1c1c1e;
+      border-radius: 14px;
+      padding: 16px;
+      margin-bottom: 16px;
+      border: 1px solid #2c2c2e;
+    }
+    h2 {
+      font-size: 1.2rem;
+      margin-bottom: 12px;
+      color: #ffffff;
+    }
+    .category-title {
+      font-size: 0.95rem;
+      color: #d9821e;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      margin: 14px 0 8px;
+      border-bottom: 1px solid #2c2c2e;
+      padding-bottom: 4px;
+    }
+    .menu-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 0;
+      border-bottom: 1px solid #262628;
+    }
+    .menu-item:last-child {
+      border-bottom: none;
+    }
+    .item-info h3 {
+      font-size: 1rem;
+      font-weight: 600;
+      color: #e5e5e7;
+    }
+    .item-info span {
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: #d9821e;
+    }
+    .btn-add {
+      background-color: #b86b14;
+      color: #121212;
+      border: none;
+      border-radius: 10px;
+      padding: 8px 14px;
+      font-weight: 700;
+      font-size: 0.85rem;
+      cursor: pointer;
+    }
+    .btn-add:active {
+      opacity: 0.85;
+    }
+    .cart-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 0;
+      border-bottom: 1px solid #262628;
+    }
+    .qty-controls {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .btn-qty {
+      background-color: #b86b14;
+      color: #121212;
+      border: none;
+      border-radius: 8px;
+      width: 30px;
+      height: 30px;
+      font-weight: 700;
+      font-size: 1rem;
+      cursor: pointer;
+    }
+    .total-row {
+      margin-top: 14px;
+      font-size: 1.25rem;
+      font-weight: 700;
+      color: #ffffff;
+    }
+    .form-group {
+      margin-bottom: 14px;
+    }
+    label {
+      display: block;
+      font-size: 0.9rem;
+      color: #cccccc;
+      margin-bottom: 6px;
+    }
+    input, select, textarea {
+      width: 100%;
+      padding: 12px;
+      border-radius: 10px;
+      border: 1px solid #3a3a3c;
+      background-color: #2c2c2e;
+      color: #ffffff;
+      font-size: 1rem;
+    }
+    textarea {
+      resize: vertical;
+      min-height: 75px;
+    }
+    .btn-whatsapp {
+      width: 100%;
+      background-color: #b86b14;
+      color: #121212;
+      border: none;
+      border-radius: 12px;
+      padding: 15px;
+      font-size: 1rem;
+      font-weight: 800;
+      letter-spacing: 0.5px;
+      cursor: pointer;
+      margin-top: 6px;
+    }
+    .btn-whatsapp:hover {
+      background-color: #d9821e;
+    }
+    .empty-msg {
+      color: #8e8e93;
+      font-size: 0.95rem;
+      padding: 8px 0;
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <h1>Masala Magic Indian Restaurant</h1>
+    <p>4 Ratchamanka Rd, Old City, Chiang Mai • Open 11:00 AM – 10:00 PM</p>
+  </header>
+
+  <!-- MENU SECTION -->
+  <div class="card">
+    <h2>Menu / เมนูอาหาร</h2>
+    <div id="menu-container"></div>
+  </div>
+
+  <!-- CART SECTION -->
+  <div class="card">
+    <h2>Your Cart / ตะกร้าสินค้า</h2>
+    <div id="cart-container">
+      <p class="empty-msg">Your cart is empty. Add items from the menu above.</p>
+    </div>
+    <div class="total-row">Total: ฿<span id="cart-total">0</span></div>
+  </div>
+
+  <!-- ORDER DETAILS SECTION -->
+  <div class="card">
+    <h2>Customer Details / ข้อมูลลูกค้า</h2>
+
+    <div class="form-group">
+      <label for="customer-name">Your Name / ชื่อลูกค้า *</label>
+      <input type="text" id="customer-name" placeholder="Enter your name" required />
+    </div>
+
+    <div class="form-group">
+      <label for="customer-phone">Your Phone / เบอร์โทรศัพท์ *</label>
+      <input type="tel" id="customer-phone" placeholder="e.g. 0812345678" required />
+    </div>
+
+    <div class="form-group">
+      <label for="branch">Branch / สาขา</label>
+      <select id="branch">
+        <option value="Chiang Mai (Old City - Ratchamanka Rd)">Chiang Mai / เชียงใหม่</option>
+      </select>
+    </div>
+
+    <div class="form-group">
+      <label for="order-type">Order Type / วิธีรับอาหาร</label>
+      <select id="order-type">
+        <option value="Pickup / รับเอง">Pickup / รับเอง</option>
+        <option value="Delivery / จัดส่ง">Delivery / จัดส่ง</option>
+        <option value="Dine-in / ทานที่ร้าน">Dine-in / ทานที่ร้าน</option>
+      </select>
+    </div>
+
+    <div class="form-group">
+      <label for="special-requests">Special Requests / Delivery Address / คำขอพิเศษ</label>
+      <textarea id="special-requests" placeholder="Spice level, allergies, or delivery address..."></textarea>
+    </div>
+
+    <button class="btn-whatsapp" onclick="sendWhatsAppOrder()">ORDER ON WHATSAPP</button>
+  </div>
+
+  <script>
+    // ============================================================
+    // 1. RESTAURANT WHATSAPP NUMBER (Country code + number, no +)
+    // Currently set to Masala Magic Chiang Mai: +66 89 492 8632
+    // ============================================================
+    const RESTAURANT_WHATSAPP_NUMBER = "66894928632";
+
+    // ============================================================
+    // 2. MENU ITEMS (Edit names, categories, or prices anytime)
+    // ============================================================
+    const MENU_ITEMS = [
+      // Starters & Tandoori
+      { id: 1, category: "Tandoori & Starters", name: "Tandoori Chicken (Half)", price: 180 },
+      { id: 2, category: "Tandoori & Starters", name: "Tandoori Chicken (Full)", price: 430 },
+      { id: 3, category: "Tandoori & Starters", name: "Chicken Tikka", price: 220 },
+      { id: 4, category: "Tandoori & Starters", name: "Paneer Tikka", price: 230 },
+      { id: 5, category: "Tandoori & Starters", name: "Tandoori Prawns", price: 320 },
+
+      // Curries
+      { id: 6, category: "Curries", name: "Butter Chicken", price: 249 },
+      { id: 7, category: "Curries", name: "Chicken Tikka Masala", price: 239 },
+      { id: 8, category: "Curries", name: "Palak Paneer", price: 190 },
+      { id: 9, category: "Curries", name: "Paneer Butter Masala", price: 230 },
+      { id: 10, category: "Curries", name: "Chana Masala", price: 149 },
+
+      // Biryani & Rice
+      { id: 11, category: "Biryani & Rice", name: "Chicken Biryani", price: 249 },
+      { id: 12, category: "Biryani & Rice", name: "Mutton Biryani", price: 349 },
+      { id: 13, category: "Biryani & Rice", name: "Jeera Rice", price: 99 },
+      { id: 14, category: "Biryani & Rice", name: "Basmati Rice", price: 70 },
+
+      // Breads
+      { id: 15, category: "Naan & Roti", name: "Plain Naan", price: 60 },
+      { id: 16, category: "Naan & Roti", name: "Butter Naan", price: 70 },
+      { id: 17, category: "Naan & Roti", name: "Garlic Naan", price: 80 },
+      { id: 18, category: "Naan & Roti", name: "Cheese Naan", price: 110 },
+      { id: 19, category: "Naan & Roti", name: "Aloo Paratha", price: 99 },
+
+      // Combos, Desserts & Drinks
+      { id: 20, category: "Combos, Desserts & Drinks", name: "Breakfast Combo", price: 110 },
+      { id: 21, category: "Combos, Desserts & Drinks", name: "Rasmalai", price: 80 },
+      { id: 22, category: "Combos, Desserts & Drinks", name: "Indian Tea (Masala Chai)", price: 49 }
+    ];
+
+    let cart = {};
+
+    // Render Menu
+    function renderMenu() {
+      const container = document.getElementById("menu-container");
+      const categories = [...new Set(MENU_ITEMS.map(item => item.category))];
+      let html = "";
+
+      categories.forEach(category => {
+        html += `<div class="category-title">${category}</div>`;
+        MENU_ITEMS.filter(item => item.category === category).forEach(item => {
+          html += `
+            <div class="menu-item">
+              <div class="item-info">
+                <h3>${item.name}</h3>
+                <span>฿${item.price}</span>
+              </div>
+              <button class="btn-add" onclick="addToCart(${item.id})">ADD +</button>
+            </div>
+          `;
+        });
+      });
+
+      container.innerHTML = html;
+    }
+
+    // Add Item
+    function addToCart(id) {
+      if (cart[id]) {
+        cart[id].qty += 1;
+      } else {
+        const item = MENU_ITEMS.find(m => m.id === id);
+        cart[id] = { ...item, qty: 1 };
+      }
+      renderCart();
+    }
+
+    // Update Quantity
+    function updateQty(id, change) {
+      if (!cart[id]) return;
+      cart[id].qty += change;
+      if (cart[id].qty <= 0) {
+        delete cart[id];
+      }
+      renderCart();
+    }
+
+    // Render Cart
+    function renderCart() {
+      const container = document.getElementById("cart-container");
+      const totalEl = document.getElementById("cart-total");
+      const items = Object.values(cart);
+
+      if (items.length === 0) {
+        container.innerHTML = `<p class="empty-msg">Your cart is empty. Add items from the menu above.</p>`;
+        totalEl.textContent = "0";
+        return;
+      }
+
+      let total = 0;
+      let html = "";
+
+      items.forEach(item => {
+        const itemTotal = item.price * item.qty;
+        total += itemTotal;
+        html += `
+          <div class="cart-item">
+            <div>
+              <strong>${item.name}</strong> × ${item.qty}
+            </div>
+            <div class="qty-controls">
+              <button class="btn-qty" onclick="updateQty(${item.id}, -1)">-</button>
+              <button class="btn-qty" onclick="updateQty(${item.id}, 1)">+</button>
+              <span style="min-width: 55px; text-align: right; font-weight: 700;">฿${itemTotal}</span>
+            </div>
+          </div>
+        `;
+      });
+
+      container.innerHTML = html;
+      totalEl.textContent = total;
+    }
+
+    // Send Order to WhatsApp
+    function sendWhatsAppOrder() {
+      if (!RESTAURANT_WHATSAPP_NUMBER || RESTAURANT_WHATSAPP_NUMBER.trim() === "") {
+        alert("Restaurant owner: add your WhatsApp number in the code first.");
+        return;
+      }
+
+      const items = Object.values(cart);
+      if (items.length === 0) {
+        alert("Please add at least one item to your cart.");
+        return;
+      }
+
+      const name = document.getElementById("customer-name").value.trim();
+      const phone = document.getElementById("customer-phone").value.trim();
+      const branch = document.getElementById("branch").value;
+      const orderType = document.getElementById("order-type").value;
+      const notes = document.getElementById("special-requests").value.trim();
+
+      if (!name || !phone) {
+        alert("Please enter your name and phone number.");
+        return;
+      }
+
+      let total = 0;
+      let orderLines = items.map(item => {
+        const sub = item.price * item.qty;
+        total += sub;
+        return `• ${item.name} x${item.qty} = ฿${sub}`;
+      }).join("\n");
+
+      let message = `*New Order - Masala Magic Indian Restaurant*\n\n`;
+      message += `*Items:*\n${orderLines}\n\n`;
+      message += `*Total: ฿${total}*\n`;
+      message += `-----------------------------\n`;
+      message += `*Name:* ${name}\n`;
+      message += `*Phone:* ${phone}\n`;
+      message += `*Branch:* ${branch}\n`;
+      message += `*Order Type:* ${orderType}\n`;
+      if (notes) {
+        message += `*Notes/Address:* ${notes}\n`;
+      }
+
+      const whatsappUrl = `https://wa.me/${RESTAURANT_WHATSAPP_NUMBER}?text=${encodeURIComponent(message)}`;
+      window.open(whatsappUrl, "_blank");
+    }
+
+    // Initialize Page
+    renderMenu();
+  </script>
+
+</body>
+</html>
