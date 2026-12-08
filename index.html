@@ -1,0 +1,234 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#171717">
+<title>Masala Magic Restaurant</title>
+<style>
+body {
+  margin:0;
+  background:#171717;
+  color:white;
+  font-family:Arial,sans-serif;
+}
+header {
+  background:#252525;
+  padding:22px;
+  text-align:center;
+  border-bottom:3px solid #ed861c;
+}
+h1 {color:#ed861c;margin:0}
+button {
+  background:#ed861c;
+  color:#171717;
+  border:0;
+  padding:12px;
+  border-radius:9px;
+  font-weight:bold;
+  cursor:pointer;
+}
+main {padding:16px;max-width:650px;margin:auto}
+.card {
+  background:#292929;
+  padding:14px;
+  margin:12px 0;
+  border-radius:12px;
+}
+select,input {
+  width:100%;
+  padding:12px;
+  margin:8px 0;
+  box-sizing:border-box;
+  border-radius:8px;
+}
+.price {color:#ffad52;font-weight:bold}
+.item {
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:10px;
+}
+</style>
+</head>
+<body>
+<header>
+<h1>MASALA MAGIC</h1>
+<p>INDIAN RESTAURANT</p>
+<button onclick="changeLang()" id="language">ไทย</button>
+</header>
+
+<main>
+<h2 id="welcome">Authentic Indian Taste</h2>
+<p id="tagline">Fresh Indian food made with love.</p>
+
+<div class="card">
+<h2 id="menuTitle">Our Menu</h2>
+<div id="menu"></div>
+</div>
+
+<div class="card">
+<h2 id="cartTitle">Your Cart</h2>
+<div id="cart">Your cart is empty</div>
+<h3 id="total">Total: ฿0</h3>
+</div>
+
+<div class="card">
+<h2 id="detailsTitle">Customer Details</h2>
+<input id="name" placeholder="Customer Name">
+<input id="phone" placeholder="Phone Number">
+
+<label>Branch / สาขา</label>
+<select id="branch">
+<option>Chiang Mai / เชียงใหม่</option>
+<option>Lat Krabang / ลาดกระบัง</option>
+</select>
+
+<label>Order Type / วิธีรับอาหาร</label>
+<select id="delivery" onchange="addressBox()">
+<option value="Pickup">Pickup / รับเอง</option>
+<option value="Delivery">Delivery / จัดส่ง</option>
+</select>
+
+<div id="addressArea" style="display:none">
+<input id="address" placeholder="Delivery address / ที่อยู่">
+</div>
+
+<textarea id="notes" placeholder="Special requests / คำขอพิเศษ"
+style="width:100%;height:65px;margin-top:10px"></textarea>
+
+<button onclick="sendOrder()" style="width:100%">
+ORDER ON WHATSAPP
+</button>
+</div>
+</main>
+
+<script>
+const WHATSAPP = "66XXXXXXXXX";
+// Replace with your restaurant WhatsApp number.
+
+const foods = [
+["Chicken Tikka Masala","ไก่ทิกก้ามาซาล่า",199],
+["Aloo Gobi","มันฝรั่งผัดดอกกะหล่ำ",150],
+["Garlic Naan","นานกระเทียม",70],
+["Basmati Rice","ข้าวบาสมาติ",55],
+["Strawberry Lassi","ลาสซี่สตรอว์เบอร์รี",85],
+["Mango Lassi","ลาสซี่มะม่วง",110],
+["Soda","โซดา",30],
+["Gulab Jamun","กุหลาบจามุน",80],
+["Pani Puri","ปานีปูรี",120],
+["Pani Tikka","ปานีทิกก้า",190],
+["Rasmalai","ราสมาลัย",80],
+["Tandoori Chicken","ไก่ทันดูรี",180],
+["Breakfast Combo","ชุดอาหารเช้า",110]
+];
+
+let thai = false;
+let cart = {};
+
+function renderMenu(){
+ document.getElementById("menu").innerHTML =
+ foods.map((f,i)=>`
+ <div class="item">
+ <div>
+ <b>${thai?f[1]:f[0]}</b>
+ <div class="price">฿${f[2]}</div>
+ </div>
+ <button onclick="add(${i})">${thai?"เพิ่ม":"ADD +"}</button>
+ </div>`).join("");
+}
+
+function add(i){
+ cart[i]=(cart[i]||0)+1;
+ renderCart();
+}
+
+function renderCart(){
+ let total=0;
+ let html="";
+ foods.forEach((f,i)=>{
+ if(cart[i]){
+ let cost=f[2]*cart[i];
+ total+=cost;
+ html+=`<p>${thai?f[1]:f[0]} × ${cart[i]}
+ <button onclick="removeItem(${i})">−</button>
+ <button onclick="add(${i})">+</button>
+ ฿${cost}</p>`;
+ }
+ });
+ document.getElementById("cart").innerHTML =
+ html || (thai?"ตะกร้าว่าง":"Your cart is empty");
+ document.getElementById("total").innerText =
+ (thai?"รวม: ฿":"Total: ฿")+total;
+}
+
+function removeItem(i){
+ cart[i]--;
+ if(cart[i]<=0) delete cart[i];
+ renderCart();
+}
+
+function addressBox(){
+ document.getElementById("addressArea").style.display =
+ document.getElementById("delivery").value==="Delivery"?"block":"none";
+}
+
+function changeLang(){
+ thai=!thai;
+ document.getElementById("language").innerText=thai?"English":"ไทย";
+ document.getElementById("welcome").innerText=thai?"ยินดีต้อนรับสู่มาซาลาเมจิก":"Authentic Indian Taste";
+ document.getElementById("tagline").innerText=thai?"อาหารอินเดียปรุงสดใหม่ด้วยความใส่ใจ":"Fresh Indian food made with love.";
+ document.getElementById("menuTitle").innerText=thai?"เมนูอาหาร":"Our Menu";
+ document.getElementById("cartTitle").innerText=thai?"ตะกร้าสินค้า":"Your Cart";
+ document.getElementById("detailsTitle").innerText=thai?"ข้อมูลลูกค้า":"Customer Details";
+ document.getElementById("name").placeholder=thai?"ชื่อลูกค้า":"Customer Name";
+ document.getElementById("phone").placeholder=thai?"เบอร์โทรศัพท์":"Phone Number";
+ renderMenu();
+ renderCart();
+}
+
+function sendOrder(){
+ const name=document.getElementById("name").value.trim();
+ const phone=document.getElementById("phone").value.trim();
+ const type=document.getElementById("delivery").value;
+ const address=document.getElementById("address").value.trim();
+
+ if(!name||!phone||!Object.keys(cart).length){
+ alert("Please enter your details and select food.");
+ return;
+ }
+ if(type==="Delivery"&&!address){
+ alert("Please enter your delivery address.");
+ return;
+ }
+ if(WHATSAPP.includes("X")){
+ alert("Restaurant owner: add your WhatsApp number in the code first.");
+ return;
+ }
+
+ let total=0;
+ let lines=foods.filter((f,i)=>cart[i]).map((f)=>{
+ let cost=f[2]*cart[foods.indexOf(f)];
+ total+=cost;
+ return `${f[0]} x${cart[foods.indexOf(f)]} = ฿${cost}`;
+ }).join("\n");
+
+ let message=`MASALA MAGIC ORDER
+Customer: ${name}
+Phone: ${phone}
+Branch: ${document.getElementById("branch").value}
+Type: ${type}
+Address: ${address}
+${lines}
+Total: ฿${total}
+Notes: ${document.getElementById("notes").value}`;
+
+ window.open("https://wa.me/"+WHATSAPP+"?text="+encodeURIComponent(message));
+}
+
+renderMenu();
+renderCart();
+</script>
+</body>
+</html>
